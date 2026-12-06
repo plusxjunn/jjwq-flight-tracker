@@ -16,3 +16,4 @@ id,ts,kind,search_id,airline,price,reasons
 15,2026-12-02T05:53:47+08:00,deal,fri_mon:SQ:day,SQ,481.0,history_low; sharp_drop
 16,2026-12-02T05:53:47+08:00,deal,main:SQ:after_work,SQ,474.0,history_low; sharp_drop
 17,2026-12-03T09:09:07+08:00,deal,fri_wed:SQ:day,SQ,454.0,history_low
+18,2026-12-06T09:08:28+08:00,climbing,main:SQ:day,SQ,740.0,16% above usual
