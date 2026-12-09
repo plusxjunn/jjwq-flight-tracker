@@ -365,3 +365,12 @@ ts,day,pair_id,trip,airline,option,price,out_flight,out_dep,out_arr,back_flight,
 2026-12-09T09:08:04+08:00,2026-12-09,main:TR:day,main,TR,day,421.0,TR 288,10:15,13:05,TR 283,20:15,23:00,one_way
 2026-12-09T09:08:04+08:00,2026-12-09,wed_mon:TR:day,wed_mon,TR,day,312.0,TR 288,10:15,13:05,TR 283,20:15,23:00,one_way
 2026-12-09T09:08:04+08:00,2026-12-09,wed_sun:TR:day,wed_sun,TR,day,340.0,TR 288,10:15,13:05,TR 283,20:15,23:00,one_way
+2026-12-10T01:16:05+08:00,2026-12-10,fri_mon:SQ:day,fri_mon,SQ,day,739.0,SQ 938,09:15,12:00,SQ 945,20:00,22:40,return
+2026-12-10T01:16:05+08:00,2026-12-10,fri_mon:TR:day,fri_mon,TR,day,393.0,TR 288,10:15,13:05,TR 283,20:15,23:00,one_way
+2026-12-10T01:16:05+08:00,2026-12-10,fri_wed:TR:day,fri_wed,TR,day,356.0,TR 288,10:15,13:05,TR 283,20:15,23:00,one_way
+2026-12-10T01:16:05+08:00,2026-12-10,main:SQ:after_work,main,SQ,after_work,739.0,SQ 948,21:35,00:10,SQ 945,20:00,22:40,return
+2026-12-10T01:16:05+08:00,2026-12-10,main:SQ:day,main,SQ,day,739.0,SQ 938,09:15,12:00,SQ 945,20:00,22:40,return
+2026-12-10T01:16:05+08:00,2026-12-10,main:TR:after_work,main,TR,after_work,397.0,TR 346,21:15,00:05,TR 283,20:15,23:00,one_way
+2026-12-10T01:16:05+08:00,2026-12-10,main:TR:day,main,TR,day,422.0,TR 288,10:15,13:05,TR 283,20:15,23:00,one_way
+2026-12-10T01:16:05+08:00,2026-12-10,wed_mon:TR:day,wed_mon,TR,day,312.0,TR 288,10:15,13:05,TR 283,20:15,23:00,one_way
+2026-12-10T01:16:05+08:00,2026-12-10,wed_sun:TR:day,wed_sun,TR,day,341.0,TR 288,10:15,13:05,TR 283,20:15,23:00,one_way
