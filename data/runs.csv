@@ -70,3 +70,4 @@ RuntimeError: Telegram sendMessage failed: Bad Gateway
 55,2026-12-14T02:20:19+08:00,2026-12-14T02:20:40+08:00,morning,ok,8,
 56,2026-12-15T03:56:49+08:00,2026-12-15T03:57:16+08:00,morning,ok,7,main:SQ:day: Google shows no price for SQ 938 + SQ 945 (often: not on sale yet); fri_wed:SQ:day: Google shows no price for SQ 938 + SQ 945 (often: not on sale yet)
 57,2026-12-16T07:43:34+08:00,2026-12-16T07:44:06+08:00,morning,ok,7,main:SQ:day: Google shows no price for SQ 938 + SQ 945 (often: not on sale yet); wed_mon:SQ:day: Google shows no price for SQ 938 + SQ 945 (often: not on sale yet)
+58,2026-12-17T09:11:55+08:00,2026-12-17T09:13:18+08:00,morning,partial,7,ow_out_0901: Google Flights hasn't returned any results for this query.; ow_back_0908: Google Flights hasn't returned any results for this query.; rt_main_SQ_day: Google Flights hasn't returned any results for this query.; rt_wed_sun_SQ_day: Google Flights hasn't returned any results for this query.
