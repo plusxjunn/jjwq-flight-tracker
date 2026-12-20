@@ -73,3 +73,18 @@ RuntimeError: Telegram sendMessage failed: Bad Gateway
 58,2026-12-17T09:11:55+08:00,2026-12-17T09:13:18+08:00,morning,partial,7,ow_out_0901: Google Flights hasn't returned any results for this query.; ow_back_0908: Google Flights hasn't returned any results for this query.; rt_main_SQ_day: Google Flights hasn't returned any results for this query.; rt_wed_sun_SQ_day: Google Flights hasn't returned any results for this query.
 59,2026-12-18T09:12:02+08:00,2026-12-18T09:13:34+08:00,morning,partial,9,ow_out_0903: Google Flights hasn't returned any results for this query.; rt_main_SQ_day: Google Flights hasn't returned any results for this query.; rt_main_SQ_after_work: Google Flights hasn't returned any results for this query.; wed_sun:SQ:day: Google shows no price for SQ 938 + SQ 945 (often: not on sale yet)
 60,2026-12-19T09:12:02+08:00,2026-12-19T09:12:51+08:00,morning,partial,8,ow_out_0901: Google Flights hasn't returned any results for this query.; main:SQ:day: Google shows no price for SQ 938 + SQ 945 (often: not on sale yet)
+61,2026-12-20T09:11:59+08:00,2026-12-20T09:13:32+08:00,morning,error,0,"Traceback (most recent call last):
+  File ""/home/runner/work/jjwq-flight-tracker/jjwq-flight-tracker/main.py"", line 389, in main
+    status = run(cfg, store, provider, notifier, now, args.dry_run, args.digest, report_path, args.preview)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/jjwq-flight-tracker/jjwq-flight-tracker/main.py"", line 290, in run
+    notifier.guest(notify.deals_message(list(blocks.values()), cfg))
+  File ""/home/runner/work/jjwq-flight-tracker/jjwq-flight-tracker/notify.py"", line 53, in guest
+    self.send(self.channel_id, text)
+  File ""/home/runner/work/jjwq-flight-tracker/jjwq-flight-tracker/notify.py"", line 45, in send
+    return self._call(""sendMessage"", chat_id=chat_id, text=html[:4096], parse_mode=""HTML"",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/jjwq-flight-tracker/jjwq-flight-tracker/notify.py"", line 39, in _call
+    raise RuntimeError(f""Telegram {method} failed: {str(e).replace(self.token, '***')}"") from None
+RuntimeError: Telegram sendMessage failed: HTTPSConnectionPool(host='api.telegram.org', port=443): Read timed out. (read timeout=30)
+"
