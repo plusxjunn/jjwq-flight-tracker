@@ -442,3 +442,9 @@ ts,day,pair_id,trip,airline,option,price,out_flight,out_dep,out_arr,back_flight,
 2026-12-20T17:41:56+08:00,2026-12-20,main:TR:day,main,TR,day,450.0,TR 288,09:50,12:50,TR 283,20:15,23:00,one_way
 2026-12-20T17:41:56+08:00,2026-12-20,wed_mon:TR:day,wed_mon,TR,day,334.0,TR 288,09:50,12:50,TR 283,20:15,23:00,one_way
 2026-12-20T17:41:56+08:00,2026-12-20,wed_sun:TR:day,wed_sun,TR,day,364.0,TR 288,09:50,12:50,TR 283,20:15,23:00,one_way
+2026-12-21T09:56:47+08:00,2026-12-21,fri_mon:TR:day,fri_mon,TR,day,420.0,TR 288,09:50,12:50,TR 283,20:15,23:00,one_way
+2026-12-21T09:56:47+08:00,2026-12-21,fri_wed:TR:day,fri_wed,TR,day,399.0,TR 288,09:50,12:50,TR 283,20:15,23:00,one_way
+2026-12-21T09:56:47+08:00,2026-12-21,main:TR:after_work,main,TR,after_work,423.0,TR 346,21:15,00:05,TR 283,20:15,23:00,one_way
+2026-12-21T09:56:47+08:00,2026-12-21,main:TR:day,main,TR,day,450.0,TR 288,09:50,12:50,TR 283,20:15,23:00,one_way
+2026-12-21T09:56:47+08:00,2026-12-21,wed_mon:TR:day,wed_mon,TR,day,334.0,TR 288,09:50,12:50,TR 283,20:15,23:00,one_way
+2026-12-21T09:56:47+08:00,2026-12-21,wed_sun:TR:day,wed_sun,TR,day,364.0,TR 288,09:50,12:50,TR 283,20:15,23:00,one_way
