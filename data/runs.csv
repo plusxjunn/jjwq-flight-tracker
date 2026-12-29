@@ -112,3 +112,18 @@ RuntimeError: Telegram sendMessage failed: HTTPSConnectionPool(host='api.telegra
 RuntimeError: Telegram sendMessage failed: HTTPSConnectionPool(host='api.telegram.org', port=443): Read timed out. (read timeout=30)
 "
 71,2026-12-28T20:18:32+08:00,2026-12-28T20:19:14+08:00,morning,ok,5,
+72,2026-12-29T09:11:54+08:00,2026-12-29T09:13:39+08:00,morning,error,0,"Traceback (most recent call last):
+  File ""/home/runner/work/jjwq-flight-tracker/jjwq-flight-tracker/main.py"", line 389, in main
+    status = run(cfg, store, provider, notifier, now, args.dry_run, args.digest, report_path, args.preview)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/jjwq-flight-tracker/jjwq-flight-tracker/main.py"", line 322, in run
+    notifier.admin(""⚠️ Some planned flights weren't found (schedule change or not on sale yet):\n""
+  File ""/home/runner/work/jjwq-flight-tracker/jjwq-flight-tracker/notify.py"", line 56, in admin
+    self.send(self.admin_chat_id, ""🔧 Flight tracker\n"" + h(text))
+  File ""/home/runner/work/jjwq-flight-tracker/jjwq-flight-tracker/notify.py"", line 45, in send
+    return self._call(""sendMessage"", chat_id=chat_id, text=html[:4096], parse_mode=""HTML"",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/jjwq-flight-tracker/jjwq-flight-tracker/notify.py"", line 39, in _call
+    raise RuntimeError(f""Telegram {method} failed: {str(e).replace(self.token, '***')}"") from None
+RuntimeError: Telegram sendMessage failed: HTTPSConnectionPool(host='api.telegram.org', port=443): Read timed out. (read timeout=30)
+"
