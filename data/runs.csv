@@ -128,3 +128,4 @@ RuntimeError: Telegram sendMessage failed: HTTPSConnectionPool(host='api.telegra
 RuntimeError: Telegram sendMessage failed: HTTPSConnectionPool(host='api.telegram.org', port=443): Read timed out. (read timeout=30)
 "
 73,2026-12-29T19:32:21+08:00,2026-12-29T19:32:41+08:00,morning,ok,5,
+74,2026-12-30T09:11:55+08:00,2026-12-30T09:13:20+08:00,morning,ok,8,main:SQ:day: Google shows no price for SQ 938 + SQ 945 (often: not on sale yet)
