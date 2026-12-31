@@ -18,8 +18,8 @@ land in Bali from midday, or leave Singapore after work; leave Bali in the eveni
 
 | Airline | Option | SIN → DPS | DPS → SIN |
 |---|---|---|---|
-| Scoot | daytime | TR 288 · 10:15 → 13:05 | TR 283 · 19:40 → 22:35 |
-| Scoot | after work (main weekend only) | TR 346 · 21:15 → 00:05 | TR 283 · 19:40 → 22:35 |
+| Scoot | daytime | TR 288 · 09:50 → 12:50 | TR 283 · 20:15 → 23:00 |
+| Scoot | after work (main weekend only) | TR 346 · 21:15 → 00:05 | TR 283 · 20:15 → 23:00 |
 | SQ | daytime | SQ 938 · 09:15 → 12:00 | SQ 945 · 20:00 → 22:40 |
 | SQ | after work (main weekend only) | SQ 948 · 21:35 → 00:10 | SQ 945 · 20:00 → 22:40 |
 
@@ -34,6 +34,11 @@ land in Bali from midday, or leave Singapore after work; leave Bali in the eveni
   5 SQ pairs every 4 days, spread across the days.
 - If a planned flight isn't listed for a date (schedule change, not on sale yet), it is skipped and
   the admin chat is told. Nothing is guessed.
+
+**Telegram problems don't end a run.** The searches are already paid for, and a crashed run makes the backup
+repeat 5 of them. A failed send is logged, reported to the admin chat, and the run finishes as `partial`.
+A send that times out may still have been posted, so it isn't repeated. A deal alert that was definitely not
+posted isn't recorded, so its 72-hour cooldown doesn't start.
 
 ### SerpApi budget (free plan = 250 searches/month)
 
@@ -68,7 +73,7 @@ median for its last 3 checks.
 
 **Sunday summary**, after a chart picture of the main-weekend daytime price per airline (▲ = alert sent).
 One block per airline: its verdict and why, its flight times, its price for every date pair (with
-"checked Thu" when not checked today), the after-work option, and its bag rule. The closing line only
+"checked Thu" when not checked today, "checked 23 Nov" when over a week ago), the after-work option, and its bag rule. The closing line only
 recommends airlines worth booking, so a rising price never says "good time to book".
 
 | Verdict (per airline) | Meaning |
@@ -77,7 +82,7 @@ recommends airlines worth booking, so a rising price never says "good time to bo
 | ✅ **Good price** | At or below its 30-day median. |
 | ⏳ **Wait** | Above its usual price. |
 | 📈 **Rising** | ≥15% above usual for 3 checks in a row. |
-| 👀 **Still tracking** | Under 2 weeks of prices for that airline. |
+| 👀 **Still tracking** | Under 2 weeks of prices for that airline, or no main-weekend price for 7+ days (`rules.stale_after_days`). |
 
 ## Strategy notes baked in
 

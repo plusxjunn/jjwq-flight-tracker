@@ -27,9 +27,9 @@ bag_fee_sgd: 40           # 20kg bag, each way (rough; check at booking)
 # Flight times (local; SIN and Bali are both UTC+8). Used for search time windows and as a
 # fallback for messages; live times from the one-way searches take priority.
 flights:
-  TR 288: ["10:15", "13:05"]
+  TR 288: ["09:50", "12:50"]    # was 10:15 until 10 Dec 2026
   TR 346: ["21:15", "00:05"]
-  TR 283: ["19:40", "22:35"]
+  TR 283: ["20:15", "23:00"]    # was 19:40 until 26 Nov 2026
   SQ 938: ["09:15", "12:00"]
   SQ 948: ["21:35", "00:10"]
   SQ 945: ["20:00", "22:40"]
@@ -58,6 +58,7 @@ return_search_every_days:
   main_day: 1       # SQ daytime flights for the main weekend: daily
   other: 4          # the other SQ pairs
 
+wedding_date: 2027-09-04     # marked on the report page
 venue_note: Glamp Nusa is about 25 min from the airport
 
 # Not tracked, but tell the admin chat if they start flying the route nonstop again.
@@ -84,5 +85,6 @@ rules:
   climbing_above_median: 0.15
   climbing_days: 3          # number of consecutive checks
   hard_deadline: 2027-05-31
+  stale_after_days: 7       # older prices are shown as "last seen", never as current or with a verdict
 
 report_url: https://plusxjunn.github.io/jjwq-flight-tracker/report.html
