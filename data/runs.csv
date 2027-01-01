@@ -130,3 +130,4 @@ RuntimeError: Telegram sendMessage failed: HTTPSConnectionPool(host='api.telegra
 73,2026-12-29T19:32:21+08:00,2026-12-29T19:32:41+08:00,morning,ok,5,
 74,2026-12-30T09:11:55+08:00,2026-12-30T09:13:20+08:00,morning,ok,8,main:SQ:day: Google shows no price for SQ 938 + SQ 945 (often: not on sale yet)
 75,2026-12-31T19:29:26+08:00,2026-12-31T19:29:26+08:00,morning,quota_skip,0,"Skipped today's run: 235 SerpApi calls used this month, this run needs 7, limit is 235."
+76,2027-01-01T19:44:48+08:00,2027-01-01T19:46:36+08:00,morning,ok,8,main:SQ:day: Google shows no price for SQ 938 + SQ 945 (often: not on sale yet)
