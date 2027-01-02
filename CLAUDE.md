@@ -39,7 +39,7 @@ Tracker"). Errors go to a separate admin chat (the owner only).
   `data/prices_legacy.csv`) and unused.
 - **Airlines: Scoot (TR) and Singapore Airlines (SQ) only.** KLM and Garuda were dropped by the owner;
   AirAsia doesn't fly the route (admin is told if QZ/AK reappear).
-- **Planned flights:** Scoot TR 288 10:15 / TR 346 21:15 (after work) out, TR 283 19:40 back. SQ
+- **Planned flights:** Scoot TR 288 09:50 / TR 346 21:15 (after work) out, TR 283 20:15 back. SQ
   SQ 938 09:15 / SQ 948 21:35 (after work) out, SQ 945 20:00 back. Chosen for landing from midday and
   flying back in the evening after the 12pm check-out.
 - **Date pairs:** Fri 3→Sun 5 (main weekend), Fri 3→Mon 6, Wed 1→Sun 5, Wed 1→Mon 6, Fri 3→Wed 8.
@@ -52,6 +52,9 @@ Tracker"). Errors go to a separate admin chat (the owner only).
 - **Alerts:** 30-day low (≥14 days of data, ≥10% under the 30-day median), sudden drop ≥12% vs the
   previous check, optional target. 72h cooldown per pair unless a further 5% drop. "Rising" = ≥15%
   above median for the last 3 checks. Google's price_level isn't used (it rates the whole route).
+- **Old prices are never shown as current.** After `rules.stale_after_days` (7) a fare reads "last seen
+  14 Dec" on the page, and gets no verdict in the Sunday summary.
+- **A Telegram failure never ends a run** (`deliver()` in `main.run`); each crash cost 5 repeat searches.
 - **One run a day.** The evening runs were dropped, since fares this far out don't move within a day.
 - **Fact checks (26 Oct 2026):** Scoot's own price matched exactly (S$228 + S$194 = S$422). SQ's own
   website price is not yet verified; Google doesn't show it and travel agents agree on ~S$611–613.
@@ -71,11 +74,12 @@ Tracker"). Errors go to a separate admin chat (the owner only).
 `config.yaml` settings · `main.py` scheduling, pair pricing, alerts, digest, CLI · `fetch.py` SerpApi /
 sample providers · `store.py` SQLite (`pair_quotes` is the live table) · `rules.py` pure alert/verdict
 logic · `notify.py` Telegram + all guest wording · `report.py` Pages report + chart PNG ·
+`design.py` colours, CSS and page components (**read DESIGN.md before any visual change**) ·
 `pricecheck.py` checklist of latest prices · `factcheck.py` Google booking-step check (~10 searches).
 
 ```bash
 pip install -r requirements.txt
-python -m unittest discover -s tests          # 47 tests
+python -m unittest discover -s tests          # all tests
 python main.py --dry-run --digest             # no API calls, prints guest messages
 python pricecheck.py                          # latest tracker prices to compare with airline sites
 ```

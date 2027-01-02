@@ -176,6 +176,8 @@ def airline_verdict(cfg: dict, store: Store, airline: str, now: datetime) -> dic
         return {"verdict": "TRACKING", "why": "No prices yet"}
     ts = datetime.fromisoformat(latest["ts"])
     price = latest["price"]
+    if rules.is_stale(ts, now, rc):       # don't judge, or recommend, a fare Google no longer shows
+        return {"verdict": "TRACKING", "why": f"No price found since {notify.day_month(ts)}"}
     prior = points(store.pair_history(pid, before=ts))
     first = datetime.fromisoformat(store.pair_history(pid)[0]["ts"])
 
@@ -238,6 +240,20 @@ def run(cfg: dict, store: Store, provider, notifier, now: datetime, dry_run: boo
         return "quota_skip"
 
     calls, errors, results = 0, [], {}
+    undelivered: list[str] = []
+
+    def deliver(send, *args) -> bool:
+        """Send one message. A Telegram problem must not end the run: the searches are already paid for,
+        and a crashed run makes the backup repeat them. False = definitely not posted."""
+        try:
+            send(*args)
+        except notify.DeliveryError as e:
+            state = "may not have been posted" if e.unconfirmed else "was not posted"
+            undelivered.append(f"A message {state}: {e}")
+            print(f"::warning::{undelivered[-1]}")
+            return e.unconfirmed
+        return True
+
     for spec in specs:
         try:
             result = provider.search(spec)
@@ -255,7 +271,7 @@ def run(cfg: dict, store: Store, provider, notifier, now: datetime, dry_run: boo
         for code in seen:
             last = store.last_alert("watch", None, code)
             if not last or now - datetime.fromisoformat(last["ts"]) > timedelta(days=7):
-                notifier.admin(f"ℹ️ {cfg['watch_airlines'][code]} ({code}) is showing nonstop flights on "
+                deliver(notifier.admin, f"ℹ️ {cfg['watch_airlines'][code]} ({code}) is showing nonstop flights on "
                                f"{spec.id} again. Add it to 'airlines' in config.yaml if you want it tracked.")
                 store.save_alert(now, "watch", None, code, None, spec.id)
 
@@ -266,6 +282,7 @@ def run(cfg: dict, store: Store, provider, notifier, now: datetime, dry_run: boo
     # ---- deal alerts: per pair, grouped into one block per airline + option ----
     main = cfg["trips"][0]["id"]
     blocks: dict[tuple, dict] = {}
+    fired = []
     for q in quotes:
         hist = points(store.pair_history(q["pair_id"], before=now))
         pair_rc = dict(rc, target_price=rc.get("target_price") if q["trip"] == main else None)
@@ -284,10 +301,11 @@ def run(cfg: dict, store: Store, provider, notifier, now: datetime, dry_run: boo
         blocks[key]["items"].append({"trip": trip_by_id(cfg, q["trip"]), "price": q["price"],
                                      "reasons": reasons, "url": q["url"]})
         if not preview:
-            store.save_alert(now, "deal", q["pair_id"], q["airline"], q["price"],
-                             "; ".join(r.kind for r in reasons))
-    if blocks:
-        notifier.guest(notify.deals_message(list(blocks.values()), cfg))
+            fired.append((now, "deal", q["pair_id"], q["airline"], q["price"], "; ".join(r.kind for r in reasons)))
+    # Saved only once posted: a saved alert starts the cooldown and puts an "alert sent" mark on the chart.
+    if blocks and deliver(notifier.guest, notify.deals_message(list(blocks.values()), cfg)):
+        for alert in fired:
+            store.save_alert(*alert)
 
     # ---- prices rising: main-weekend daytime pair, per airline ----
     for q in quotes:
@@ -296,8 +314,8 @@ def run(cfg: dict, store: Store, provider, notifier, now: datetime, dry_run: boo
         up, above = rules.climbing(points(store.pair_history(q["pair_id"])), now.date(), rc)
         last = store.last_alert("climbing", q["pair_id"], q["airline"])
         if up and (not last or now - datetime.fromisoformat(last["ts"]) >= timedelta(hours=rc["cooldown_hours"])):
-            notifier.guest(notify.rising_message(cfg, q, trip_by_id(cfg, main), above))
-            if not preview:
+            posted = deliver(notifier.guest, notify.rising_message(cfg, q, trip_by_id(cfg, main), above))
+            if posted and not preview:
                 store.save_alert(now, "climbing", q["pair_id"], q["airline"], q["price"], f"{above}% above usual")
 
     # ---- weekly digest (chart picture first) ----
@@ -305,23 +323,26 @@ def run(cfg: dict, store: Store, provider, notifier, now: datetime, dry_run: boo
         try:
             png = Path(tempfile.mkdtemp(prefix="flight-chart-")) / "weekly-chart.png"
             if report.chart_png(store, cfg, png):
-                notifier.guest_photo(png, notify.chart_caption(cfg))
+                deliver(notifier.guest_photo, png, notify.chart_caption(cfg))
         except Exception as e:
-            notifier.admin(f"⚠️ Weekly chart picture failed, digest sent without it: {type(e).__name__}: {e}")
-        notifier.guest(notify.digest_message(build_digest(cfg, store, now), cfg, now))
+            deliver(notifier.admin, f"⚠️ Weekly chart picture failed, digest sent without it: {type(e).__name__}: {e}")
+        deliver(notifier.guest, notify.digest_message(build_digest(cfg, store, now), cfg, now))
 
     # ---- bookkeeping ----
     used_after = used_before + calls
     warn = cfg["quota"]["warn_at"]
     if used_before < warn <= used_after:
-        notifier.admin(f"⚠️ {used_after}/{limit} SerpApi calls used this month.")
+        deliver(notifier.admin, f"⚠️ {used_after}/{limit} SerpApi calls used this month.")
     status = "ok" if not errors else ("api_error" if not results else "partial")
     if errors:
-        notifier.admin(f"❌ {len(errors)} of {len(specs)} searches failed:\n" + "\n".join(errors))
+        deliver(notifier.admin, f"❌ {len(errors)} of {len(specs)} searches failed:\n" + "\n".join(errors))
     if warnings:
-        notifier.admin("⚠️ Some planned flights weren't found (schedule change or not on sale yet):\n"
-                       + "\n".join(warnings))
-    store.finish_run(run_id, status, calls, "; ".join(errors + warnings))
+        deliver(notifier.admin, "⚠️ Some planned flights weren't found (schedule change or not on sale yet):\n"
+                + "\n".join(warnings))
+    if undelivered:
+        status = "partial" if status == "ok" else status
+        deliver(notifier.admin, "⚠️ Telegram problem. Check the guest channel:\n" + "\n".join(undelivered))
+    store.finish_run(run_id, status, calls, "; ".join(errors + warnings + undelivered))
     if report_path:
         report.build(store, cfg, report_path, now)
     return status

@@ -36,6 +36,7 @@ DEFAULTS = {
     "climbing_above_median": 0.15,
     "climbing_days": 3,
     "hard_deadline": date(2027, 5, 31),
+    "stale_after_days": 7,
 }
 
 VERDICT_TEXT = {
@@ -75,6 +76,11 @@ def window_prices(points: list[Point], end: date, days: int) -> list[float]:
 
 def has_history(points: list[Point], today: date, min_days: int) -> bool:
     return bool(points) and min(p.ts.date() for p in points) <= today - timedelta(days=min_days)
+
+
+def is_stale(checked: datetime, now: datetime, cfg: dict | None = None) -> bool:
+    """Too old to present as today's price (e.g. Google stopped listing the fare)."""
+    return (now.date() - checked.date()).days >= _cfg(cfg)["stale_after_days"]
 
 
 def median_30(points: list[Point], today: date, cfg: dict | None = None) -> float | None:

@@ -5,6 +5,7 @@ Guest messages are Telegram HTML: <b>, <i> and <a> only. Anything dynamic goes t
 from __future__ import annotations
 
 import re
+import time
 from datetime import date, datetime
 from html import escape as h, unescape
 from urllib.parse import quote
@@ -16,6 +17,15 @@ TELEGRAM_API = "https://api.telegram.org/bot{token}/{method}"
 
 # ---- delivery -------------------------------------------------------------
 
+class DeliveryError(RuntimeError):
+    """A Telegram send that did not succeed. `unconfirmed` = the request went out but no answer came
+    back, so the message may well have been posted; re-sending could show guests the same post twice."""
+
+    def __init__(self, message: str, unconfirmed: bool = False):
+        super().__init__(message)
+        self.unconfirmed = unconfirmed
+
+
 class Notifier:
     def guest(self, text: str) -> None: ...
     def admin(self, text: str) -> None: ...
@@ -24,6 +34,8 @@ class Notifier:
 
 
 class TelegramNotifier(Notifier):
+    CONNECT_RETRY_WAITS = (5, 15)   # seconds; only for failures where nothing was sent yet
+
     def __init__(self, token: str, channel_id: str, admin_chat_id: str):
         self.token = token.strip()
         self.channel_id = channel_id.strip()
@@ -31,15 +43,24 @@ class TelegramNotifier(Notifier):
 
     def _call(self, method: str, files=None, **payload) -> dict:
         url = TELEGRAM_API.format(token=self.token, method=method)
-        try:
-            r = (requests.post(url, data=payload, files=files, timeout=60) if files
-                 else requests.post(url, json=payload, timeout=30))
-            data = r.json()
-        except (requests.RequestException, ValueError) as e:
-            raise RuntimeError(f"Telegram {method} failed: {str(e).replace(self.token, '***')}") from None
+        for wait in (*self.CONNECT_RETRY_WAITS, None):
+            try:
+                r = (requests.post(url, data=payload, files=files, timeout=60) if files
+                     else requests.post(url, json=payload, timeout=30))
+                data = r.json()
+                break
+            except requests.ConnectTimeout as e:      # never reached Telegram: safe to try again
+                if wait is None:
+                    raise DeliveryError(f"Telegram {method} failed: {self._clean(e)}") from None
+                time.sleep(wait)
+            except (requests.RequestException, ValueError) as e:
+                raise DeliveryError(f"Telegram {method} failed: {self._clean(e)}", unconfirmed=True) from None
         if not data.get("ok"):
-            raise RuntimeError(f"Telegram {method} failed: {data.get('description')}")
+            raise DeliveryError(f"Telegram {method} failed: {data.get('description')}")
         return data["result"]
+
+    def _clean(self, e: Exception) -> str:
+        return str(e).replace(self.token, "***")
 
     def send(self, chat_id: str, html: str) -> dict:
         return self._call("sendMessage", chat_id=chat_id, text=html[:4096], parse_mode="HTML",
@@ -136,6 +157,15 @@ def trip_dates(t: dict, month: bool = False) -> str:
 def trip_title(t: dict) -> str:
     """'Main weekend · Fri 3 → Sun 5 Sep' or 'Fri 3 → Mon 6 Sep'."""
     return (f"{h(t['label'])} · " if t.get("label") else "") + trip_dates(t, month=True)
+
+
+def day_month(d: date) -> str:
+    return f"{d.day} {d:%b}"
+
+
+def checked_label(checked: datetime, now: datetime) -> str:
+    """'Thu' within the last week, '23 Nov' before that (a bare weekday would read as this week's)."""
+    return f"{checked:%a}" if (now.date() - checked.date()).days < 7 else day_month(checked)
 
 
 def cap(s: str) -> str:
@@ -261,7 +291,7 @@ def digest_message(blocks: list[dict], cfg: dict, now: datetime) -> str:
         for t in b["trips"]:
             when = ""
             if t["checked"] is not None and t["checked"].date() != now.date():
-                when = f" <i>(checked {t['checked']:%a})</i>"
+                when = f" <i>(checked {checked_label(t['checked'], now)})</i>"
             price = f"<b>{money(t['price'])}</b>" if t["price"] is not None else "<i>no price yet</i>"
             L.append(f"{trip_dates(t['trip'])}   {price}{when}")
         aw = b["after_work"]
@@ -312,7 +342,7 @@ def welcome_message(cfg: dict) -> str:
         "✅ Good price: at or below usual",
         "⏳ Wait: above usual, we'll post when it drops",
         "📈 Rising: going up, book soon if your dates are fixed",
-        "👀 Still tracking: under 2 weeks of prices so far",
+        "👀 Still tracking: under 2 weeks of prices so far, or no recent price",
         "",
         f"🧳 {h(budget)}'s fare is cabin bag only (about S${2 * cfg['bag_fee_sgd']:.0f} more for a 20kg bag "
         "both ways). Singapore Airlines includes a checked bag.",
